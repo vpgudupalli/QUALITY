@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUD Director of Quality & Patient Safety — Study Hub</title>
+<style>
+  :root{
+    --blue:#0f6cbd; --teal:#0e8f8f; --bg:#f4f6f9; --card:#ffffff;
+    --ink:#1c2530; --muted:#5b6b7b; --line:#e1e6ec; --good:#1e8e5a; --bad:#c0392b;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);}
+  header{background:linear-gradient(90deg,var(--blue),var(--teal));color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  header h1{margin:0;font-size:18px;}
+  header .sub{font-size:12px;opacity:.85;}
+  nav{display:flex;gap:6px;flex-wrap:wrap;}
+  nav button{background:rgba(255,255,255,.15);border:none;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px;}
+  nav button.active{background:#fff;color:var(--blue);font-weight:600;}
+  .search-bar{padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;}
+  .search-bar input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;}
+  .search-bar button{padding:8px 14px;border:none;background:var(--blue);color:#fff;border-radius:8px;cursor:pointer;}
+  main{display:flex;min-height:calc(100vh - 110px);}
+  aside{width:260px;background:#fff;border-right:1px solid var(--line);padding:14px;overflow-y:auto;}
+  aside h3{font-size:11px;text-transform:uppercase;color:var(--muted);margin:16px 0 6px;letter-spacing:.5px;}
+  aside .mod-btn{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 8px;border-radius:6px;cursor:pointer;font-size:13px;color:var(--ink);}
+  aside .mod-btn:hover{background:var(--bg);}
+  aside .mod-btn.active{background:#e8f1fc;color:var(--blue);font-weight:600;}
+  section.view{flex:1;padding:22px;overflow-y:auto;}
+  .hidden{display:none !important;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;}
+  .subtabs{display:flex;gap:8px;margin-bottom:14px;}
+  .subtabs button{padding:7px 14px;border:1px solid var(--line);background:#fff;border-radius:20px;cursor:pointer;font-size:13px;}
+  .subtabs button.active{background:var(--blue);color:#fff;border-color:var(--blue);}
+  .listen-btn{background:none;border:1px solid var(--teal);color:var(--teal);padding:6px 12px;border-radius:20px;cursor:pointer;font-size:12px;margin-left:8px;}
+  h2.mod-title{margin-top:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .flash-wrap{display:flex;flex-wrap:wrap;gap:16px;}
+  .flashcard{width:280px;height:180px;cursor:pointer;perspective:1000px;}
+  .flashcard-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+  .face{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .face.front{background:#fff;border:2px solid var(--blue);color:var(--ink);}
+  .face.back{background:var(--blue);color:#fff;transform:rotateY(180deg);}
+  .flash-actions{display:flex;justify-content:center;gap:16px;margin-top:8px;}
+  .flash-actions button{border:none;border-radius:20px;padding:5px 14px;font-size:12px;cursor:pointer;}
+  .know-btn{background:#e6f7ee;color:var(--good);}
+  .dontknow-btn{background:#fdeceb;color:var(--bad);}
+  .quiz-q{margin-bottom:18px;}
+  .opt{display:block;width:100%;text-align:left;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:14px;}
+  .opt.correct{background:#e6f7ee;border-color:var(--good);}
+  .opt.incorrect{background:#fdeceb;border-color:var(--bad);}
+  .opt:disabled{cursor:default;}
+  .quiz-result{font-size:16px;font-weight:600;margin-top:12px;}
+  .progress-outer{background:var(--line);border-radius:20px;height:14px;width:100%;overflow:hidden;}
+  .progress-inner{background:linear-gradient(90deg,var(--blue),var(--teal));height:100%;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:14px;}
+  .stat-box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;}
+  .stat-box .num{font-size:26px;font-weight:700;color:var(--blue);}
+  .stat-box .lbl{font-size:12px;color:var(--muted);}
+  .diagram-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0;}
+  .diagram-box{background:#e8f1fc;border:2px solid var(--blue);border-radius:10px;padding:12px 16px;font-size:13px;text-align:center;min-width:140px;}
+  .arrow{font-size:22px;color:var(--muted);}
+  .strength-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px;}
+  .strength-bar{height:16px;border-radius:8px;background:var(--blue);}
+  .chat-window{background:#fff;border:1px solid var(--line);border-radius:12px;height:420px;overflow-y:auto;padding:14px;margin-bottom:12px;}
+  .msg{margin-bottom:12px;max-width:80%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.4;}
+  .msg.bot{background:#eef3f9;}
+  .msg.user{background:var(--blue);color:#fff;margin-left:auto;}
+  .chat-input-row{display:flex;gap:8px;}
+  .chat-input-row input{flex:1;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:14px;}
+  .chat-input-row button{padding:10px 16px;border:none;background:var(--blue);color:#fff;border-radius:8px;cursor:pointer;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .chip{background:#eef3f9;border:1px solid var(--line);border-radius:16px;padding:5px 10px;font-size:12px;cursor:pointer;}
+  .search-results .result-item{padding:10px;border-bottom:1px solid var(--line);cursor:pointer;}
+  .search-results .result-item:hover{background:#f7f9fb;}
+  mark{background:#fff2a8;}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>SUD Quality & Patient Safety — Study Hub</h1>
+    <div class="sub">Built from the SUD Director of Quality and Patient Safety Manual</div>
+  </div>
+  <nav id="mainNav">
+    <button data-tab="dashboard" class="active">Dashboard</button>
+    <button data-tab="course">Course</button>
+    <button data-tab="infographics">Infographics</button>
+    <button data-tab="chatbot">Ask the Assistant</button>
+  </nav>
+</header>
+
+<div class="search-bar">
+  <input id="globalSearch" placeholder="Search every topic in the manual (e.g. 'RCA timeline', 'ASAM levels', 'grievance')..." />
+  <button onclick="runGlobalSearch()">Search</button>
+</div>
+
+<main>
+  <aside id="sidebar">
+    <!-- populated by JS -->
+  </aside>
+
+  <section class="view" id="view-dashboard">
+    <div class="card">
+      <h2 class="mod-title">Your Progress</h2>
+      <div class="progress-outer"><div class="progress-inner" id="progBar" style="width:0%"></div></div>
+      <p id="progText" style="color:var(--muted);font-size:13px;"></p>
+      <div class="stat-grid" id="statGrid"></div>
+    </div>
+    <div class="card">
+      <h2 class="mod-title">How This App Is Organized</h2>
+      <p>The left sidebar (visible on the Course tab) mirrors the manual's structure: Foundations, the Quality Program (QA/PI/QAPI), Risk & Incident Management, RCA & Analysis Tools, Patient Safety Topics, Compliance & Legal, Technology, SUD-Specific content (ASAM/CARF/Trac9), and Resources. Each module has a Summary, Flashcards, and a Quiz. Use the search bar above to jump straight to a topic, or open "Ask the Assistant" to ask a question in plain language and get an answer pulled directly from the manual's content.</p>
+    </div>
+    <div class="card">
+      <h2 class="mod-title">Search Results <span id="srCount" style="font-size:13px;color:var(--muted);"></span></h2>
+      <div class="search-results" id="searchResults"><p style="color:var(--muted);">Results will appear here after you search above.</p></div>
+    </div>
+  </section>
+
+  <section class="view hidden" id="view-course">
+    <div id="moduleContent"></div>
+  </section>
+
+  <section class="view hidden" id="view-infographics">
+    <div class="card">
+      <h2 class="mod-title">Reporting & Committee Structure (SUD)</h2>
+      <div class="diagram-row">
+        <div class="diagram-box">Governing Board<br><small>Ultimate responsibility</small></div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">Committee of the Whole (CoW)<br><small>Multidisciplinary oversight</small></div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">Sub-Committees<br><small>Safety/IC/EOC, P&T, Credentialing, Compliance</small></div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">All Departments / Service Lines</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="mod-title">PDCA Cycle</h2>
+      <div class="diagram-row">
+        <div class="diagram-box">PLAN<br><small>Define issue with data, analyze causes, set SMART goal</small></div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">DO<br><small>Pilot on a small scale, educate staff, track observations</small></div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">CHECK<br><small>Compare pre/post data, gather feedback</small></div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">ACT<br><small>Adopt, adapt, or abandon; standardize</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="mod-title">RCA Follow-Up & Finalization Roadmap</h2>
+      <div class="diagram-row">
+        <div class="diagram-box">1. Present RCA Findings to Leadership</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">2. Revise Based on Feedback</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">3. Obtain Final Leadership Approval</div>
+      </div>
+      <div class="diagram-row">
+        <div class="diagram-box">4. Submit to Oversight Body</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">5. Begin Implementation</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">6. Document & Schedule Follow-Up Monitoring</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="mod-title">Action Plan Strength Hierarchy</h2>
+      <p style="color:var(--muted);font-size:13px;">Stronger interventions rely less on individual memory and more on system design.</p>
+      <div id="strengthChart"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="mod-title">Level III & IV Event Notification Timeline</h2>
+      <div class="diagram-row">
+        <div class="diagram-box">Event Occurs</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">CEO Notified Immediately</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">Corporate Director of Quality Called Directly</div>
+        <div class="arrow">→</div>
+        <div class="diagram-box">Risk Portal Form Completed Within 24 Hours</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="mod-title">ASAM Six Dimensions</h2>
+      <div class="diagram-row" id="asamWheel"></div>
+    </div>
+  </section>
+
+  <section class="view hidden" id="view-chatbot">
+    <div class="card">
+      <h2 class="mod-title">Ask the Assistant</h2>
+      <p style="color:var(--muted);font-size:13px;">This assistant searches the manual's content that is built into this page — it works fully offline once deployed and needs no external service or API key.</p>
+      <div class="chips" id="chatChips"></div>
+      <div class="chat-window" id="chatWindow"></div>
+      <div class="chat-input-row">
+        <input id="chatInput" placeholder="Ask about grievances, RCA timelines, ASAM levels, incident reporting..." onkeydown="if(event.key==='Enter')sendChat()"/>
+        <button onclick="sendChat()">Send</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===================== CONTENT DATA ===================== */
+const courseData = [
+{id:"welcome",cat:"Foundations",title:"Welcome & Mission",
+ summary:"The Quality and Risk Team operates under the mission 'Improving the lives we touch.' Every policy, procedure, and risk decision is guided by a commitment to safe, high-quality care. The Corporate Quality and Clinical Operations Team provides ongoing support, mentorship, and strategic input to facility Directors of Quality, and is available at any time for problem-solving and guidance.",
+ flash:[
+  {q:"What is the guiding mission statement of the Quality and Risk Team?",a:"'Improving the lives we touch.'"},
+  {q:"Who provides ongoing mentorship and support to facility Quality Directors?",a:"The Corporate Quality and Clinical Operations Team."},
+  {q:"What is the primary role of the Quality and Patient Safety Team?",a:"To promote a culture of excellence, accountability, and continuous improvement while championing best practices and mitigating risk."}
+ ],
+ quiz:[
+  {q:"The mission statement of the Quality and Risk Team is:",opts:["'Zero Harm Always'","'Improving the lives we touch'","'Safety First, Always'","'Excellence Without Exception'"],a:1},
+  {q:"Who is described as available at any time to provide strategic input and support to Directors?",opts:["State surveyors","The Corporate Quality and Clinical Operations Team","The Governing Board","Legal Counsel"],a:1}
+ ]},
+
+{id:"roles",cat:"Foundations",title:"Roles & Responsibilities",
+ summary:"The Director's role centers on five key functions: Regulatory and Accreditation Compliance and Support (maintaining compliance with CMS, TJC, CARF, ASAM, and state/local rules), Quality Assurance (ongoing systematic review to meet thresholds), Performance Improvement (proactive, data-driven process study), Risk Management (identifying, assessing, and mitigating risk), and Leadership & Collaboration (building a culture of safety and improvement).",
+ flash:[
+  {q:"Define Quality Assurance (QA) as used in this manual.",a:"An approach ensuring care is safe, effective, patient-centered, timely, efficient, and equitable through continuous evaluation and improvement."},
+  {q:"Define Performance Improvement (PI).",a:"A data-driven approach to analyzing processes and outcomes to enhance quality, efficiency, effectiveness, and safety, identifying gaps and measuring impact of changes over time."},
+  {q:"Define Risk Management as described in the manual.",a:"A proactive, structured process to identify, assess, mitigate, and monitor risks impacting patient/employee safety, operations, or regulatory compliance."}
+ ],
+ quiz:[
+  {q:"Which of the following is NOT one of the five key responsibility areas listed?",opts:["Quality Assurance","Performance Improvement","Marketing & Business Development","Risk Management"],a:2},
+  {q:"Regulatory and Accreditation Compliance and Support includes coordinating survey activities and demonstrating care that:",opts:["Meets minimum staffing only","Meets or exceeds required standards","Is documented after the fact only","Is reviewed only annually"],a:1}
+ ]},
+
+{id:"leadership",cat:"Foundations",title:"Leadership & Collaboration with Departments",
+ summary:"The Director serves as a strategic leader and collaborative partner, integrating quality priorities into daily operations, acting as a subject matter expert to executive leadership, mentoring interdisciplinary teams, and empowering leaders to drive their own initiatives. A key principle: the Director facilitates Root Cause Analyses rather than being the sole interpreter of events or sole author of action plans.",
+ flash:[
+  {q:"Should the Director develop RCA action plans alone?",a:"No — the Director facilitates the RCA process; the team collaboratively develops the action plan."},
+  {q:"What is one way the Director supports staff development?",a:"Coaching, training, and performance feedback to support professional development."},
+  {q:"What mindset does the manual encourage regarding front-line leaders and quality initiatives?",a:"Empowering leaders to drive quality initiatives themselves rather than doing the work for them."}
+ ],
+ quiz:[
+  {q:"According to the manual, the Director's role in an RCA should be to:",opts:["Independently determine the root cause and action plan","Facilitate the discussion, not solely interpret findings or write the plan alone","Delegate the entire RCA to nursing staff","Only observe without participating"],a:1}
+ ]},
+
+{id:"regbodies",cat:"Foundations",title:"Regulatory Bodies: TJC, CARF, ASAM",
+ summary:"The Joint Commission (TJC) evaluates compliance with CAMH and BHHS manuals and is recognized by CMS. CARF International evaluates SUD/residential programs against the Behavioral Health Standards Manual across domains like Leadership, Rights of Persons Served, Assessment and Service Planning, Care Coordination, and Risk Management, with surveys roughly every 3 years (announced, 30-day notice). ASAM developed the ASAM Criteria, the nationally recognized clinical framework for level-of-care placement and treatment planning.",
+ flash:[
+  {q:"What two manuals does TJC use to evaluate compliance?",a:"The Comprehensive Accreditation Manual for Hospitals (CAMH) and the Behavioral Health and Human Services (BHHS) manual."},
+  {q:"How often does the CARF survey cycle typically occur, and what type of notice is given?",a:"On average every three years; surveys are announced with 30-day notice."},
+  {q:"At what intervals should mock CARF surveys be conducted before the official survey?",a:"18 months, 12 months, six months, and three months prior."},
+  {q:"Who sets up a facility's Joint Commission Connect account?",a:"The facility's Corporate Director of Quality & Patient Safety."}
+ ],
+ quiz:[
+  {q:"CARF's Behavioral Health Standards Manual domain '3.B' covers:",opts:["Rights of Persons Served","Risk Management and Safety","Leadership","Care Coordination"],a:1},
+  {q:"Before contacting a TJC Account Executive, staff should first:",opts:["Contact the state licensing board","Contact someone from the Summit BHC Corporate Quality team","Post on the CARF portal","Wait for the next survey"],a:1},
+  {q:"ASAM's framework promotes an approach that evaluates:",opts:["Only the primary diagnosis","Billing codes","The whole person across multiple dimensions","Facility square footage"],a:2}
+ ]},
+
+{id:"corpvisits",cat:"Foundations",title:"Corporate Quality & Patient Safety Visits",
+ summary:"Corporate visits provide support, training, and verification of adherence to policies, regulations, and accreditation standards. During visits, the Corporate Director reviews Smartsheet history, key documents, and tours the facility. After each visit, a written report is posted to Smartsheet, and the facility must enter a Corrective Action Plan with dates, responsible person, and a monitoring plan. Mock surveys are scheduled at 18, 12, 6, and 3 months before accreditation or licensure renewal.",
+ flash:[
+  {q:"Where does the Corporate Quality Director post findings after a visit?",a:"On the facility's Smartsheet, as a written report."},
+  {q:"Who is responsible for entering the Corrective Action Plan after a visit?",a:"The facility, including dates, responsible person, and monitoring plan for each identified deficiency."},
+  {q:"How often should facilities meet to review the Smartsheet after a corporate visit?",a:"At least weekly, to update progress and upload evidence of completion."}
+ ],
+ quiz:[
+  {q:"Corporate quality visits are described as:",opts:["Punitive and disciplinary","Collaborative, educational, and proactive","Purely financial audits","Only conducted after a sentinel event"],a:1}
+ ]},
+
+{id:"duties",cat:"Foundations",title:"Quality & Patient Safety Duties (Daily–Annual)",
+ summary:"Daily duties include reviewing incident reports, verifying state-reportable submissions, conducting investigations, participating in FLASH meetings, and maintaining ObservSMART compliance at or above 98% (100% for forced/zero-proximity rounds). Weekly duties include closing incident reports within 7 days and submitting the Facility Quality and Risk Update by Friday. Monthly duties include 10 medical record audits and the corporate monthly meeting. Quarterly duties include submitting reports to the Governing Board. Annually, the QAPI Plan is reviewed and new goals are set.",
+ flash:[
+  {q:"What is the minimum required ObservSMART compliance rate, and what is required for forced/zero-proximity rounds?",a:"Facility compliance must remain ≥98%, with 100% compliance for forced or zero-proximity rounds."},
+  {q:"Within how many days must incident reports be completed, leveled, and closed?",a:"Seven (7) days."},
+  {q:"How many medical record audits must be completed each month?",a:"10 medical record audits, completed by assigned departments."},
+  {q:"By what day of the week must the Facility Quality and Risk Update be submitted?",a:"By Friday, to the assigned Corporate Quality Director."}
+ ],
+ quiz:[
+  {q:"Which task is a DAILY responsibility of the Director of Quality and Patient Safety?",opts:["Submitting the quarterly Governing Board report","Reviewing all incident reports for completeness and reportability","Reviewing the annual QAPI evaluation","Conducting the annual clinical contract review"],a:1},
+  {q:"The Facility Quality and Risk Update is due:",opts:["Monthly on the 1st","Weekly, by Friday","Quarterly","Annually"],a:1},
+  {q:"ObservSMART facility compliance must remain at or above:",opts:["80%","90%","95%","98%"],a:3}
+ ]},
+
+{id:"qa",cat:"Quality Program",title:"Quality Assurance in Practice",
+ summary:"As the leader advancing a culture of excellence, the Director oversees quality management systems through monitoring quality indicators, using data analytics to translate findings into strategies, standardizing best practices, coordinating audits and internal assessments, and assessing the patient and family experience to drive quality initiatives.",
+ flash:[
+  {q:"What tool does QA use to measure performance and inform decision-making?",a:"Quality Indicators — key metrics like patient safety, service effectiveness, clinical outcomes, and satisfaction."},
+  {q:"Besides data, what other input should drive quality initiatives?",a:"The patient and family experience and feedback."}
+ ],
+ quiz:[
+  {q:"Standardizing best practices under QA is done in collaboration with:",opts:["State legislators only","Subject matter experts","Insurance payors only","External media"],a:1}
+ ]},
+
+{id:"pi",cat:"Quality Program",title:"Performance Improvement (PI)",
+ summary:"PI's core components are Data Collection, Analysis, Intervention, Measurement, and Sustainment. Its key goals are improving quality outcomes, keeping patients safe, reducing mistakes/delays, promoting regulatory compliance, and sustaining positive change. Every staff member has a role: observing/identifying opportunities, collecting/reporting data accurately, leading improvement activities at the department level, and implementing/sustaining changes long-term.",
+ flash:[
+  {q:"List the five core components of PI.",a:"Data Collection, Analysis, Intervention, Measurement, and Sustainment."},
+  {q:"What are the five key goals of Performance Improvement?",a:"Improve Quality Outcomes, Keep Patients Safe, Reduce Mistakes or Delays, Promote Regulatory Compliance, Sustain Positive Change."},
+  {q:"Is PI the sole responsibility of the Quality department?",a:"No — it is a shared responsibility requiring participation from every discipline and staff member."},
+  {q:"What systems are used for staff to document incidents/variances accurately?",a:"SafetyZone, Trac9, ObservSMART, or structured audit tools."}
+ ],
+ quiz:[
+  {q:"Which is NOT one of the five core components of PI?",opts:["Data Collection","Marketing","Intervention","Sustainment"],a:1},
+  {q:"PI is best described as:",opts:["A leadership-only activity","A shared, organization-wide responsibility","An annual event","A billing function"],a:1}
+ ]},
+
+{id:"picomp",cat:"Quality Program",title:"Components of Performance Improvement (Measurement→Sustainability)",
+ summary:"The five components are Measurement (defining what/who/how/when data is collected), Analysis (organizing data into meaningful metrics and identifying trends/root causes), Intervention (developing SMART action plans), Evaluation (assessing whether goals were achieved and reporting to QAPI/CoW and Governing Board), and Sustainability (deciding to Sustain, Adjust, or Stop, then continuously monitoring via dashboards and audits).",
+ flash:[
+  {q:"What does the acronym SMART stand for in an action plan?",a:"Specific, Measurable, Achievable, Relevant, Time-bound."},
+  {q:"What are the three possible 'next step' decisions in the Sustainability phase?",a:"Sustain (integrate into policy/training), Adjust (refine and re-test via PDCA), or Stop (discontinue if ineffective/harmful)."},
+  {q:"Where should evaluation findings ultimately be reported?",a:"Through QAPI/Committee of the Whole and the Governing Board."}
+ ],
+ quiz:[
+  {q:"In the Measurement step, a data collection plan should define all of the following EXCEPT:",opts:["What is being measured","Who is responsible for collection","The facility's annual budget","When data will be collected"],a:2},
+  {q:"If an intervention is only partially successful, the correct next step is to:",opts:["Abandon it immediately","Sustain it as-is","Adjust and re-test using the PDCA cycle","Ignore it until next year"],a:2}
+ ]},
+
+{id:"qapi",cat:"Quality Program",title:"QAPI & the Committee of the Whole",
+ summary:"QAPI combines Quality Assurance and Performance Improvement into one facility-wide, data-driven program. The Performance Improvement Committee (QAPI/Committee of the Whole) monitors, evaluates, and improves quality and safety. Typical members include the Director of Quality (Chairperson), CEO, CNO/DON, DCS, Director of Plant Operations, Director of HR, and Medical Director. Department leaders collect and trend KPI data and implement action plans when goals are not met.",
+ flash:[
+  {q:"What does QAPI stand for?",a:"Quality Assurance/Performance Improvement."},
+  {q:"Who typically chairs the QAPI/Committee of the Whole meeting?",a:"The Director of Quality, who facilitates the meeting."},
+  {q:"What might surveyors look for in Committee Minutes?",a:"Trends, the facility's interpretation of events, and evidence of prevention of re-occurrence."}
+ ],
+ quiz:[
+  {q:"Who typically chairs the QAPI/Committee of the Whole?",opts:["CEO","Director of Quality","Medical Director","HR Director"],a:1},
+  {q:"Each department is responsible for reporting on:",opts:["Only budget variances","Key Performance Indicators (KPIs)","Employee attendance only","Marketing metrics"],a:1}
+ ]},
+
+{id:"qapiplan",cat:"Quality Program",title:"The QAPI Plan",
+ summary:"The QAPI Plan is a written document outlining how the facility organizes, implements, and monitors its QAPI program, guided by principles of patient-centered care, data-driven decision making, continuous improvement, systemic improvements, staff engagement, and compliance. Indicators may include medication errors, restraint/seclusion, assault, medical transfers, elopements, self-harm events, and satisfaction/grievance data. The plan is reviewed and approved annually by the Governing Board.",
+ flash:[
+  {q:"Name three examples of performance/safety indicators listed in the QAPI Plan.",a:"Medication Errors, Restraint and Seclusion, and Incidents of Assault (also: Medical Transfers, Elopements, Self-harming events, Complaints/Grievances)."},
+  {q:"What four improvement methodologies are named for the QAPI Plan?",a:"PDCA, Root Cause Analysis (RCA), Event Analysis, and Failure Mode and Effects Analysis (FMEA)."},
+  {q:"How often must the QAPI Plan be reviewed and approved, and by whom?",a:"Annually, by the Governing Board, with documentation in the Governing Board minutes."}
+ ],
+ quiz:[
+  {q:"The QAPI Plan must be reviewed and approved:",opts:["Weekly by the CEO","Annually by the Governing Board","Only after a sentinel event","Every 5 years"],a:1}
+ ]},
+
+{id:"pdca",cat:"Quality Program",title:"Plan, Do, Check, Act (PDCA)",
+ summary:"PDCA is a continuous improvement framework: PLAN (define the issue with data, analyze causes, set a SMART goal), DO (pilot on a small scale), CHECK (compare pre/post data and feedback), and ACT (adopt, adapt, or abandon, then standardize successful changes).",
+ flash:[
+  {q:"In the example given, what discharge issue was addressed with PDCA?",a:"Incomplete discharge summaries within 48 hours — addressed by piloting a daily discharge checklist."},
+  {q:"What are the three possible outcomes in the ACT phase?",a:"Adopt (if results meet the goal), Adapt (if partially successful), or Abandon (if ineffective)."}
+ ],
+ quiz:[
+  {q:"Which PDCA phase involves piloting a plan on a small scale, such as one unit or shift?",opts:["Plan","Do","Check","Act"],a:1}
+ ]},
+
+{id:"goldenthread",cat:"Quality Program",title:"Reporting Structure & the Golden Thread",
+ summary:"The SUD reporting structure flows from the Governing Board (ultimate strategic and safety oversight) to the Committee of the Whole (multidisciplinary oversight of quality/PI). The 'Golden Thread' refers to continuity, accuracy, and completeness across a patient's record. Key focus areas include weekly individualized treatment planning, discharge planning from time of admission, weekly treatment team meetings with required signatures, suicide risk assessment at admission, and psychosocial assessment within 72 hours of admission.",
+ flash:[
+  {q:"What is the 'Golden Thread'?",a:"The principle of maintaining continuity, accuracy, and completeness in documenting patient information throughout the medical record."},
+  {q:"Within what timeframe must the Psychosocial Assessment be completed?",a:"Within 72 hours of admission."},
+  {q:"Who typically completes the Suicide Risk Assessment, and when?",a:"Usually nursing staff, completed at admission."},
+  {q:"How often, at minimum, must Treatment Team Meetings occur, and who must sign?",a:"Weekly at minimum, with signatures required from Physician, DON/Charge Nurse, Therapist, Director of Clinical Services, and the Individual Served."}
+ ],
+ quiz:[
+  {q:"The Psychosocial Assessment must be completed within:",opts:["24 hours","48 hours","72 hours","7 days"],a:2},
+  {q:"Discharge planning and care coordination should begin:",opts:["At the midpoint of treatment","At time of admission","Only the day before discharge","After the first RCA"],a:1}
+ ]},
+
+{id:"riskmgmt",cat:"Risk & Incident Management",title:"Risk Management Fundamentals",
+ summary:"The risk manager proactively identifies, evaluates, and mitigates risks affecting patient safety, operations, compliance, legal, and reputational integrity. Duties include overseeing incident reports and grievances, analyzing trends, conducting RCAs and Apparent Cause Analyses (ACAs), training staff on a just-culture approach, and communicating risk trends via dashboards and heat maps.",
+ flash:[
+  {q:"What is an ACA?",a:"An Apparent Cause Analysis — conducted following adverse events, near misses, or quality concerns to self-identify system gaps and actionable solutions."},
+  {q:"What approach to reporting does the manual promote among staff?",a:"A 'just culture' approach — focused on system learning rather than blame."}
+ ],
+ quiz:[
+  {q:"Risk Management's focus is on reducing harm, improving outcomes, and protecting the organization from:",opts:["Marketing losses only","Liability or reputational damage","Weather events only","Vendor disputes"],a:1}
+ ]},
+
+{id:"incidentreport",cat:"Risk & Incident Management",title:"Incident Reporting & SafetyZone",
+ summary:"An Incident Report documents any unexpected, unusual, or adverse event. Reports are reviewed for accuracy, discussed in FLASH/Patient Safety meetings, classified by severity Level I–IV (confirmed with DON and QRD), documented under the 'Protected Tab' in SafetyZone, and closed after verifying corrective actions. Incident reports are confidential and NOT part of the medical record, though certain events must still be reported to external agencies. Facility monthly reporting is due the 6th of every month.",
+ flash:[
+  {q:"Are incident reports part of the patient's medical record?",a:"No — they are confidential internal quality improvement documents, not part of the medical record."},
+  {q:"Who confirms the severity level assignment (Levels I–IV) of an incident?",a:"The Director of Nursing (DON) and Quality/Risk Director (QRD)."},
+  {q:"By what date each month is facility incident reporting due to corporate?",a:"The 6th of every month."},
+  {q:"What is the SafetyZone Help Desk phone number?",a:"(773) 864-8298."}
+ ],
+ quiz:[
+  {q:"Where should findings, contributing factors, and corrective actions be documented in SafetyZone?",opts:["The public tab","Email only","The 'Protected Tab'","A shared spreadsheet"],a:2},
+  {q:"Incident reports are:",opts:["Part of the patient's permanent medical record","Confidential internal documents, not part of the medical record","Optional to complete","Only required for Level IV events"],a:1}
+ ]},
+
+{id:"sigevents",cat:"Risk & Incident Management",title:"Significant Events",
+ summary:"A Significant Event results in serious harm, potential for harm, or substantial disruption. Steps include: ensure safety first, notify leadership within one hour (including the Corporate Director of Quality and Patient Safety), report in SafetyZone, secure documentation (nursing and clinical record review), initiate a formal investigation or RCA within 48 hours, and record findings under the Protected Tab. Examples include death/serious injury, medication errors causing harm, elopement with injury, suicide attempts, and abuse allegations.",
+ flash:[
+  {q:"Within what timeframe must leadership be notified of a Significant Event?",a:"Within one hour, including the Corporate Director of Quality and Patient Safety."},
+  {q:"Within what timeframe must a formal investigation or RCA be initiated for a Significant Event?",a:"Within 48 hours."},
+  {q:"Who notifies the Divisional VP after a Significant Event?",a:"The Facility CEO."}
+ ],
+ quiz:[
+  {q:"A formal investigation or RCA for a significant event should be initiated within:",opts:["24 hours","48 hours","7 days","30 days"],a:1}
+ ]},
+
+{id:"notiflevel34",cat:"Risk & Incident Management",title:"Notifications: Level III & IV Events",
+ summary:"For Level III/IV events: the CEO must be notified immediately, followed by a direct call to the Corporate Director of Quality and Patient Safety. A joint review call may follow to determine if an RCA is required. All Level III/IV events must be documented in the Summit Risk Portal within 24 hours, capturing classification, description, individuals notified, and next steps.",
+ flash:[
+  {q:"Who must be notified immediately when a Level III or IV event occurs?",a:"The facility CEO."},
+  {q:"Within what timeframe must the Risk Portal Form be completed for Level III/IV events?",a:"Within 24 hours of occurrence."},
+  {q:"Who verifies that the Risk Portal entry aligns with the SafetyZone report?",a:"The QRD (Quality/Risk Director)."}
+ ],
+ quiz:[
+  {q:"The Summit Risk Portal Form for Level III/IV events must be completed within:",opts:["1 hour","24 hours","48 hours","7 days"],a:1}
+ ]},
+
+{id:"reportreq",cat:"Risk & Incident Management",title:"External Reporting Requirements",
+ summary:"TJC allows voluntary reporting of sentinel events within 45 days via the 'Self-Report Sentinel Event' form under the Continuous Compliance tab. CARF requires sentinel event reporting within 30 days via the 'Ongoing Communication Form' in the CARF Connect Portal. State agencies and law enforcement/APS/CPS reporting should follow state-specific regulations. All external submissions require Corporate Director consultation and legal review before submission.",
+ flash:[
+  {q:"Within how many days may sentinel events be voluntarily reported to TJC?",a:"45 days."},
+  {q:"Within how many days must sentinel events be reported to CARF, and through what form?",a:"30 days, via the 'Ongoing Communication Form' in the CARF Connect Portal."},
+  {q:"What must happen before any external report is submitted?",a:"Consultation with the Corporate Director of Quality and Patient Safety, following the approval process including legal review."}
+ ],
+ quiz:[
+  {q:"CARF requires sentinel event reporting within:",opts:["15 days","30 days","45 days","60 days"],a:1},
+  {q:"TJC voluntary sentinel event reports must be submitted within:",opts:["30 days","45 days","60 days","90 days"],a:1}
+ ]},
+
+{id:"investigations",cat:"Risk & Incident Management",title:"Investigations",
+ summary:"Investigations gather and analyze facts through ensuring safety first, reviewing documentation (incident reports, video, medical records), interviewing involved individuals, and assessing the environment. Corrective/preventive actions may be system-level (policy revision), staff-level (training, coaching, discipline), or clinical-level (treatment plan updates). Guiding questions help determine whether an event needs an RCA, an Event Review, or a Standard Investigation.",
+ flash:[
+  {q:"What are the three categories of corrective/preventive actions?",a:"System-Level, Staff-Level, and Clinical-Level actions."},
+  {q:"What are the three possible review pathways after an investigation?",a:"Root Cause Analysis (serious/sentinel events), Event Review (lower-level/near-miss events), or Standard Investigation (minor, clear-cut incidents)."}
+ ],
+ quiz:[
+  {q:"A 'Staff-Level' corrective action would most likely include:",opts:["Policy revision","Treatment plan updates","Targeted training or coaching","Environmental modification"],a:2}
+ ]},
+
+{id:"invguide",cat:"Risk & Incident Management",title:"Investigation Guide & Incident-Specific Protocols",
+ summary:"The general investigation guide covers incident overview, staff actions, process review, and communication review. Incident-specific protocols exist for: Contraband, Medication Errors (the 'Five Rights'), Falls (Edmonson Fall Risk Screen), Physical Aggression, Behavioral Escalation, Atypical Discharges, Property Damage, Sexual Misconduct, Allegations of Abuse/Neglect, and Seizures — each with tailored client/staff questions and investigation prompts.",
+ flash:[
+  {q:"What are the 'Five Rights' checked during a medication error investigation?",a:"Right patient, right medication, right dose, right route, right time."},
+  {q:"What screening tool is referenced for fall risk on admission?",a:"The Edmonson Fall Risk Screen."},
+  {q:"What sensitivity consideration applies specifically when investigating sexual misconduct allegations?",a:"42 CFR Part 2 considerations — leadership should contact legal with any questions."}
+ ],
+ quiz:[
+  {q:"The 'Five Rights' relate specifically to investigating:",opts:["Falls","Medication errors","Elopement","Property damage"],a:1},
+  {q:"For seizure investigations, staff should review the MAR to check whether which medications were given as ordered?",opts:["Only antibiotics","Anticonvulsant, detox, or psychiatric medications","Only vitamins","Only PRN pain medication"],a:1}
+ ]},
+
+{id:"rcaprocess",cat:"RCA & Analysis Tools",title:"RCA: Purpose & When Required",
+ summary:"An RCA must be initiated for: a Sentinel Event (death, permanent harm, or severe temporary harm), a Corporate or Legal Request, any Child/Adolescent Sexual Acting-Out Event regardless of severity, or at Leadership Discretion when there's a learning opportunity. The decision to initiate an RCA should occur within 24–48 hours of leadership awareness. The RCA process aligns with TJC's Sentinel Event Policy (LD.04.04.05, PI.03.01.01), CARF Behavioral Health Standards, and CMS Conditions of Participation (§482.21).",
+ flash:[
+  {q:"Name the four triggers that require an RCA.",a:"Sentinel Event; Corporate or Legal Request; Child/Adolescent Sexual Acting-Out Event; Leadership Discretion."},
+  {q:"Within what timeframe should the decision to initiate an RCA occur?",a:"Within 24–48 hours of leadership becoming aware of the event."},
+  {q:"Which CMS regulation is cited for RCA compliance?",a:"CMS Conditions of Participation, Quality Assessment and Performance Improvement, §482.21."}
+ ],
+ quiz:[
+  {q:"An RCA is always required regardless of perceived severity for:",opts:["Property damage incidents","Child/Adolescent sexual acting-out events","Late meal service","Minor medication delays"],a:1},
+  {q:"The decision to initiate an RCA should occur within:",opts:["1 week","24-48 hours","72 hours","30 days"],a:1}
+ ]},
+
+{id:"rcaprinciples",cat:"RCA & Analysis Tools",title:"RCA Guiding Principles",
+ summary:"RCAs must be completed within 45 calendar days of leadership awareness, including the action plan. RCAs focus on systems, not individual blame, and are conducted transparently with non-punitive staff participation. A secure RCA Event Folder must be maintained with restricted, HIPAA-compliant access, and a de-identified external summary should be prepared in case regulators request it.",
+ flash:[
+  {q:"Within how many calendar days must an RCA (including action plan) be completed?",a:"45 calendar days of leadership awareness."},
+  {q:"What should the external summary of an RCA exclude?",a:"Confidential staff or patient identifiers, while still providing an overview of the event, root causes, and improvements."}
+ ],
+ quiz:[
+  {q:"The full RCA process, including the Action Plan, must be completed within:",opts:["24 hours","7 days","45 calendar days","6 months"],a:2}
+ ]},
+
+{id:"rcafacilitation",cat:"RCA & Analysis Tools",title:"RCA Facilitation, Pro Tips & Expectations",
+ summary:"RCA facilitation begins with ground rules, respectful communication, and a system-focused, solution-driven conversation. The facility's Quality Director drives the discussion (not corporate), using the framework flexibly rather than reading from it directly, and exploring five domains: Environment, Equipment, Supplies, Processes & Procedures, and Staffing/People. Corporate's role is to support, facilitate, and guide the framework — not dictate findings.",
+ flash:[
+  {q:"Who drives the RCA discussion — the facility or corporate?",a:"The facility's Quality Director or Lead drives the discussion; corporate supports and facilitates the framework."},
+  {q:"What five domains should an RCA explore?",a:"Environment, Equipment, Supplies, Processes & Procedures, and Staffing/People."},
+  {q:"What is corporate's stated purpose in an RCA, per the manual?",a:"To support the facility team, facilitate the RCA discussion, and guide the process framework — not the findings."}
+ ],
+ quiz:[
+  {q:"Which of these is one of the five domains explored during RCA facilitation?",opts:["Marketing","Staffing/People","Billing codes","Payroll"],a:1}
+ ]},
+
+{id:"rcaactionplan",cat:"RCA & Analysis Tools",title:"RCA Action Plans & the Strength Hierarchy",
+ summary:"Action plans transform findings into SMART, accountable, sustainable improvements with an assigned owner, deadline, and monitoring plan. Interventions are ranked by relative strength from strongest to weakest: Forcing Functions/Constraints (7), Automation/Computerization (6), Standardization/Protocols (5), Checklists/Double Checks (4), Rules/Policies (3), Education/Information (2), down to 'Be More Careful' reminders (weakest, 1).",
+ flash:[
+  {q:"What is the strongest type of corrective action, per the strength hierarchy?",a:"Forcing Functions and Constraints (rated 7) — hardwired system changes that prevent an error from occurring."},
+  {q:"What is the weakest type of corrective action?",a:"'Be More Careful' — verbal reminders or warnings, rated 1 (weakest)."},
+  {q:"Give an example of an 'Automation and Computerization' intervention.",a:"Barcoding or electronic medication reconciliation."}
+ ],
+ quiz:[
+  {q:"Which intervention type is considered the STRONGEST according to the Action Plan hierarchy?",opts:["Education/Information","Rules and Policies","Forcing Functions and Constraints","Checklists and Double Checks"],a:2},
+  {q:"'Coaching or reminders to watch for errors' falls under which category?",opts:["Standardization and Protocols","Be More Careful (weakest)","Automation and Computerization","Forcing Functions"],a:1}
+ ]},
+
+{id:"rcafollowup",cat:"RCA & Analysis Tools",title:"RCA Follow-Up & Finalization",
+ summary:"The roadmap: present RCA findings to leadership, revise the action plan based on feedback, obtain final leadership approval (CEO, DON, QRD, and Corporate Quality if applicable), submit to oversight bodies when required (state, CARF, TJC), begin implementation, and document/schedule follow-up monitoring for sustainability.",
+ flash:[
+  {q:"Whose formal approval is required before implementing RCA corrective actions?",a:"CEO, DON, and QRD (and Corporate Quality, if applicable)."},
+  {q:"What is the final step in the RCA Follow-Up Roadmap?",a:"Document and schedule follow-up monitoring to evaluate long-term effectiveness and sustainability."}
+ ],
+ quiz:[
+  {q:"Before RCA corrective actions are implemented, the facility must obtain:",opts:["State approval only","Final leadership approval (CEO, DON, QRD)","No approval is needed","Only CARF approval"],a:1}
+ ]},
+
+{id:"eventreviewfmea",cat:"RCA & Analysis Tools",title:"Event Review, FMEA & Proactive Risk Assessment",
+ summary:"An Event Review is used for incidents that don't meet the RCA threshold but still offer learning value — following steps of gathering facts, identifying contributing factors, discussing with staff, determining root cause level, developing corrective actions, documenting, and sharing lessons learned. FMEA is a PROACTIVE tool (used before an event happens) that maps process steps, asks 'what could go wrong,' ranks risks by severity/likelihood/detectability, and implements fixes — the opposite of RCA, which is reactive. A Proactive Risk Assessment (PRA) is required annually for Governing Board review.",
+ flash:[
+  {q:"What is the key difference between RCA and FMEA?",a:"RCA is done AFTER an event (reactive, fixes a past issue); FMEA is done BEFORE an event (proactive, prevents future issues)."},
+  {q:"What three factors are used to rank risks in an FMEA?",a:"Severity, Likelihood, and Detectability."},
+  {q:"How frequently must a Proactive Risk Assessment be completed for Governing Board review?",a:"Annually."},
+  {q:"When is an Event Review used instead of a full RCA?",a:"When the event caused no or minimal harm but revealed a process breakdown, or when leadership determines an RCA isn't warranted."}
+ ],
+ quiz:[
+  {q:"FMEA differs from RCA in that FMEA is:",opts:["Reactive, done after an event","Proactive, done before an event happens","Only used for medication errors","Required only for Level IV events"],a:1},
+  {q:"The three ranking factors used in FMEA risk scoring are:",opts:["Cost, Time, Staff","Severity, Likelihood, Detectability","Age, Gender, Diagnosis","Budget, Location, Season"],a:1}
+ ]},
+
+{id:"abuseneglect",cat:"Patient Safety Topics",title:"Abuse, Neglect & Exploitation",
+ summary:"Abuse is intentional/reckless infliction of harm or distress. Neglect is failure to provide necessary care or supervision. Exploitation is unauthorized/improper use of a patient's money, property, or resources. All staff are mandated reporters and must report any suspicion immediately, even if unconfirmed — ensuring patient safety first, then notifying a supervisor and completing an incident report. Staff who report in good faith are protected from retaliation.",
+ flash:[
+  {q:"Define 'Exploitation' per the manual.",a:"The unauthorized or improper use of a patient's money, property, or resources for personal gain."},
+  {q:"Must staff wait for confirmation before reporting suspected abuse?",a:"No — any suspicion or knowledge must be reported immediately, even if unconfirmed."},
+  {q:"Are staff protected if they report abuse concerns in good faith?",a:"Yes — they are protected by law and facility policy, and retaliation will not be tolerated."}
+ ],
+ quiz:[
+  {q:"All healthcare personnel are considered:",opts:["Optional reporters","Mandated reporters","Exempt from reporting duties","Only responsible if a supervisor asks"],a:1}
+ ]},
+
+{id:"atd",cat:"Patient Safety Topics",title:"Atypical Discharges (AMA, ASA, Admin, Elopement)",
+ summary:"Atypical Discharges include Against Medical Advice (AMA, 3.7 level), Against Staff Advice (ASA, 3.5 or lower), Administrative Discharge (due to violent/noncompliant behavior), and Elopement Not Returned. Prevention starts at intake and admission. Trac9 is used to help predict and reduce ATD occurrences through data trending.",
+ flash:[
+  {q:"What distinguishes AMA from ASA?",a:"AMA applies to patients at the 3.7 level of care; ASA applies to patients at 3.5 or lower level of care."},
+  {q:"What tool helps predict and reduce ATD occurrences?",a:"Trac9."},
+  {q:"When does ATD prevention start?",a:"At intake and admission."}
+ ],
+ quiz:[
+  {q:"An 'Administrative Discharge' occurs when a patient is discharged due to:",opts:["Insurance denial only","Violent or continuously disruptive/noncompliant behavior","Weather emergencies","Staff shortages"],a:1}
+ ]},
+
+{id:"grievances",cat:"Patient Safety Topics",title:"Complaints & Grievances",
+ summary:"A complaint can often be resolved by staff before discharge; if unresolved, it escalates into a grievance requiring formal acknowledgment. The Patient Advocate confirms acknowledgment within 24 hours and prepares a written report within 48 hours. Individuals may escalate grievances to a state regulatory authority at any time, and retaliation is strictly prohibited. The Director of Quality compiles and analyzes grievance data monthly, quarterly, and annually.",
+ flash:[
+  {q:"Within what timeframe must a grievance be acknowledged?",a:"Within 24 hours, by the Patient Advocate."},
+  {q:"Within what timeframe must a written grievance report be prepared?",a:"Within 48 hours."},
+  {q:"Can a patient escalate an unresolved grievance externally?",a:"Yes — they have the right to escalate to the appropriate state regulatory authority at any point."}
+ ],
+ quiz:[
+  {q:"A grievance must be acknowledged within:",opts:["1 hour","24 hours","7 days","30 days"],a:1},
+  {q:"A written report of grievance findings must be prepared within:",opts:["24 hours","48 hours","7 days","14 days"],a:1}
+ ]},
+
+{id:"observsmart",cat:"Patient Safety Topics",title:"ObservSMART & Survey Readiness",
+ summary:"ObservSMART is a proximity-based patient-check system using a tamper-resistant wristband and tablet; staff must be within a set proximity to log a check, and supervisors get alerted to missed observations. Survey Readiness means being continuously prepared for inspections — covering foundational readiness, clinical care, infection control, medication management, staff competency, and survey logistics checklists, supported by Evidence Binders (Welcome, Governing Board, Committee of the Whole, EOC, Infection Control, Contract, and Peer Review Binders).",
+ flash:[
+  {q:"What must be true of a staff member's location for ObservSMART to log a check?",a:"They must be within a certain proximity of the patient."},
+  {q:"Name three types of Evidence Binders recommended per Summit BHC protocol.",a:"Welcome Binder, Governing Board Binder, and Committee of the Whole Binder (also: EOC, Infection Control, Contract, and Peer Review Binders)."}
+ ],
+ quiz:[
+  {q:"ObservSMART checks require staff to be:",opts:["Anywhere in the building","Within a set proximity of the patient","On break","At the nurses' station only"],a:1}
+ ]},
+
+{id:"capsmartsheet",cat:"Patient Safety Topics",title:"Corrective Action Planning & Smartsheet",
+ summary:"CAPs address deficiencies from internal or external sources (state/federal agencies, accrediting bodies, consultants, corporate, or facility leadership). The Director facilitates but should not solely develop the CAP; accountable staff must be assigned. Smartsheet is the centralized tracking platform for all Survey Findings, RCAs, Event Reviews, FMEAs, and CAPs — the manual states: 'If it's not in Smartsheet, it didn't happen.'",
+ flash:[
+  {q:"What is the manual's key phrase describing Smartsheet's importance?",a:"'If it's not in Smartsheet, it didn't happen.'"},
+  {q:"Should the Quality Director solely develop a CAP alone?",a:"No — the Director may facilitate the action plan but should not solely develop it; accountable staff must be assigned."},
+  {q:"How often should Smartsheet be updated for open items?",a:"Weekly, until closure."}
+ ],
+ quiz:[
+  {q:"Smartsheet is used to track all of the following EXCEPT:",opts:["Survey Findings","RCAs","Payroll records","CAPs"],a:2}
+ ]},
+
+{id:"hipaa42cfr",cat:"Compliance & Legal",title:"HIPAA & 42 CFR Part 2",
+ summary:"HIPAA protects Protected Health Information (PHI), requiring confidentiality, security, and patient access rights, with breaches reported to corporate leadership immediately. 42 CFR Part 2 applies to federally assisted SUD programs and prohibits disclosure of patient-identifying information without written consent or a valid court order — Part 2 protections supersede HIPAA when both apply. Exceptions include medical emergencies, research/audit (de-identified), crimes on program premises, and valid court orders.",
+ flash:[
+  {q:"When both HIPAA and 42 CFR Part 2 apply, which takes precedence?",a:"42 CFR Part 2 protections supersede HIPAA."},
+  {q:"Name the four exceptions permitting disclosure without patient consent under 42 CFR Part 2.",a:"Medical Emergencies, Research or Audit, Crimes on Program Premises/Against Personnel, and a valid Court Order."}
+ ],
+ quiz:[
+  {q:"When both HIPAA and 42 CFR Part 2 apply to a situation:",opts:["HIPAA always overrides Part 2","Part 2 protections supersede HIPAA","Neither applies","Only state law applies"],a:1}
+ ]},
+
+{id:"lawenforcement",cat:"Compliance & Legal",title:"Law Enforcement & Payor Investigations",
+ summary:"When law enforcement makes a request, staff should remain calm, verify official documentation, and immediately contact the facility CEO and/or Director of Quality, plus Corporate Legal/Compliance — who determine validity under 42 CFR Part 2/HIPAA before any disclosure. For payor quality-of-care investigations, the Director of Quality conducts the investigation (medical record, ObservSMART, SafetyZone review), and all responses require Corporate Quality and Legal approval before submission.",
+ flash:[
+  {q:"Who should be contacted immediately when law enforcement requests patient information without documentation?",a:"The Facility CEO and/or Director of Quality and Patient Safety, and Corporate Legal/Compliance."},
+  {q:"Who must review and approve responses to payor quality-of-care investigations before submission?",a:"Corporate Quality and Patient Safety and Legal teams."}
+ ],
+ quiz:[
+  {q:"If a law enforcement officer provides no warrant or court order, staff should:",opts:["Disclose information anyway","Politely explain information cannot be disclosed without proper authorization and contact leadership","Call the media","Ignore the officer"],a:1}
+ ]},
+
+{id:"governingboard",cat:"Compliance & Legal",title:"Governing Board Requirements",
+ summary:"The Governing Board holds ultimate responsibility for the facility's quality improvement program. Required voting members include the Facility CEO, Medical Director, Summit Group President, and Summit Corporate Quality & Patient Safety Director. A quorum requires at least 3 voting members. Reports are organized by quarter (Q1–Q4) and must be emailed to Board members no later than one week before the scheduled meeting.",
+ flash:[
+  {q:"How many voting members constitute a quorum for the Governing Board?",a:"At least 3 voting members."},
+  {q:"Name the four required voting Governing Board members.",a:"Facility CEO, Medical Director, Summit Group President, and Summit Corporate Quality & Patient Safety Director."},
+  {q:"How far in advance must quarterly reports be sent to Board members?",a:"No later than one week before the scheduled meeting."}
+ ],
+ quiz:[
+  {q:"A quorum for the Governing Board requires at least how many voting members?",opts:["1","2","3","5"],a:2},
+  {q:"Reports to Governing Board members must be sent no later than:",opts:["The day of the meeting","One week before the meeting","One month before the meeting","There is no deadline"],a:1}
+ ]},
+
+{id:"patientrights",cat:"Compliance & Legal",title:"Patient Rights & Responsibilities",
+ summary:"Every client receives a written copy of Client Rights and Responsibilities upon admission and signs an Acknowledgement form kept in the medical record. Rights are posted prominently in common areas (in a secondary language if that language predominates locally, e.g., Spanish), and clients are informed verbally at admission and reminded throughout care.",
+ flash:[
+  {q:"When is a client given a written copy of their rights?",a:"Upon admission."},
+  {q:"Where are client rights required to be posted?",a:"Prominently in common areas throughout the facility (e.g., admission area, dayroom, clinical offices), in a secondary language if applicable."}
+ ],
+ quiz:[
+  {q:"Client Rights must be posted in a secondary language when:",opts:["Never required","A secondary predominant language is used in the community","Only if requested by CARF","Only in outpatient settings"],a:1}
+ ]},
+
+{id:"regcommframework",cat:"Compliance & Legal",title:"Regulatory Communication & State Surveys",
+ summary:"The DQPS must know their regulator, maintain current regulatory knowledge, submit required event notifications on time, remain transparent with reviewers, and notify Corporate Quality/Legal/Compliance immediately of significant state correspondence. Verbal confirmation from a state representative is not advised — written validation should always be requested. Submitted documentation must be retained for a minimum of five years.",
+ flash:[
+  {q:"Is verbal confirmation from a state surveyor considered sufficient documentation?",a:"No — written validation is required; verbal confirmation is not advised."},
+  {q:"How long must copies of submitted regulatory documentation be retained?",a:"A minimum of five years."}
+ ],
+ quiz:[
+  {q:"Submitted regulatory documentation (letters, emails, CAPs) must be retained for a minimum of:",opts:["1 year","3 years","5 years","10 years"],a:2}
+ ]},
+
+{id:"hcsehr",cat:"Technology",title:"HCS (EHR), Analytics & Power BI",
+ summary:"HCS is Summit's primary EHR across Acute Psychiatric, SUD, Residential, and Outpatient programs, supporting clinical, nursing, billing, and compliance workflows. The DQPS conducts EHR audits (Quality Integrity Audits, post-Level III/IV event audits, insurance audits) and validates data feeding Quality Dashboards. HCS Analytics aggregates documentation/compliance data, and Power BI provides dynamic dashboards visualizing trends for Directors, CEOs, and Corporate Leaders.",
+ flash:[
+  {q:"What does the acronym HCS stand for functionally in this manual?",a:"Health Care Systems — Summit's primary Electronic Health Record (EHR)."},
+  {q:"Name two types of audits the DQPS conducts on the EHR.",a:"Quality Integrity Audits (QIA) and audits following Level III/IV Safety Events (also insurance Quality of Care Audits)."},
+  {q:"What tool visualizes trends in documentation compliance for leadership?",a:"Power BI."}
+ ],
+ quiz:[
+  {q:"HCS Analytics and Power BI are primarily used to:",opts:["Schedule staff shifts","Visualize and track documentation compliance, treatment planning, and outcomes data","Process payroll","Order medical supplies"],a:1}
+ ]},
+
+{id:"cow",cat:"SUD-Specific",title:"Committee of the Whole (CoW) — SUD Requirements",
+ summary:"The CoW oversees quality and effectiveness of all programs, collecting/reviewing data, taking action on identified problems, documenting activities, ensuring staff accountability, supporting improvement teams, and conducting at least one proactive risk assessment every 18 months. The CEO (or designee) chairs the committee, and meetings are recommended monthly, though can shift to quarterly as the facility stabilizes.",
+ flash:[
+  {q:"Who chairs the Committee of the Whole?",a:"The CEO (or their designee)."},
+  {q:"How frequently must a proactive risk assessment (e.g., FMEA) be completed per CoW requirements?",a:"At least once every 18 months."},
+  {q:"How often is it recommended CoW meetings be held initially?",a:"Monthly, transitioning to quarterly as the facility stabilizes."}
+ ],
+ quiz:[
+  {q:"The Committee of the Whole must complete a proactive risk assessment at least:",opts:["Every 6 months","Every 12 months","Every 18 months","Every 3 years"],a:2}
+ ]},
+
+{id:"asam",cat:"SUD-Specific",title:"ASAM Criteria, Dimensions & Levels of Care",
+ summary:"The ASAM Criteria (4th Edition) uses six dimensions: Intoxication/Withdrawal Potential, Biomedical Conditions, Psychiatric/Cognitive Conditions, Substance Use-Related Risks, Recovery Environment Interactions, and Person-Centered Considerations. Standard Summit SUD levels of care are 3.1 (Clinically Managed Low-Intensity Residential), 3.5 (Clinically Managed High-Intensity Residential), and 3.7 (Medically Monitored Intensive Inpatient). Initial ASAM assessments, if completed by a non-licensed individual, must be co-signed within 24 hours by a qualified individual.",
+ flash:[
+  {q:"List the six ASAM dimensions.",a:"1) Intoxication/Withdrawal & Addiction Medications, 2) Biomedical Conditions, 3) Psychiatric/Cognitive Conditions, 4) Substance Use-Related Risks, 5) Recovery Environment Interactions, 6) Person-Centered Considerations."},
+  {q:"What are the three standard ASAM license levels at Summit SUD facilities?",a:"3.1 (Low-Intensity Residential), 3.5 (High-Intensity Residential), and 3.7 (Medically Monitored Intensive Inpatient)."},
+  {q:"If a non-licensed individual completes the initial ASAM assessment, what must happen?",a:"It must be reviewed and co-signed with level-of-care confirmation within 24 hours by a qualified individual."}
+ ],
+ quiz:[
+  {q:"ASAM Level of Care 3.7 refers to:",opts:["Outpatient services","Clinically Managed Low-Intensity Residential","Medically Monitored Intensive Inpatient Services","Detox-only services"],a:2},
+  {q:"How many dimensions make up the ASAM Criteria's holistic assessment?",opts:["Four","Five","Six","Eight"],a:2}
+ ]},
+
+{id:"carfasamportal",cat:"SUD-Specific",title:"CARF & ASAM Customer Connect Portal",
+ summary:"Customer Connect manages accreditation accounts, ASAM certification status, survey deliverables, and Plans of Action for both CARF and ASAM. A Quality Improvement Plan (QIP) must be submitted to CARF within 90 calendar days of the Notice of Accreditation and must NOT include attachments (policies, forms, training materials) — only written narrative responses. Plans of Action (POA) for CARF and ASAM are typically due within 90 calendar days of survey completion. No QIP or POA may be submitted without Corporate Quality and Legal review.",
+ flash:[
+  {q:"Within how many days must a QIP be submitted after receiving CARF's Notice of Accreditation?",a:"90 calendar days."},
+  {q:"What must a QIP NOT include?",a:"Attachments such as policies, procedures, forms, tools, training materials, or memos — CARF reviews only the written responses."},
+  {q:"Within how many days are Plans of Action (POA) typically due after a CARF or ASAM survey?",a:"90 calendar days, unless otherwise specified."}
+ ],
+ quiz:[
+  {q:"A CARF Quality Improvement Plan (QIP) must be submitted within how many days of the Notice of Accreditation?",opts:["30 days","60 days","90 days","120 days"],a:2},
+  {q:"Which of these is prohibited from being included in a QIP submission?",opts:["A narrative response","Attachments like policies or training materials","Estimated completion dates","Reference to the CARF standard"],a:1}
+ ]},
+
+{id:"trac9",cat:"SUD-Specific",title:"Trac9 Outcomes Monitoring",
+ summary:"Trac9 is a standardized assessment tool monitoring nine factors tied to sustained recovery (depression, anxiety, stress, cravings response, spirituality, commitment to sobriety, optimism, quality of life). Assessments are collected at minimum weekly, with 12 monthly follow-ups after discharge, and instant alerts notify the treatment team if symptoms worsen. Quality/Risk's primary focus with Trac9 is reports and analytics, including calculating the Net Promoter Score (NPS) from Client Satisfaction Survey data.",
+ flash:[
+  {q:"At minimum, how often are Trac9 assessments collected?",a:"At minimum, weekly."},
+  {q:"How many monthly follow-ups occur after a client's discharge via Trac9?",a:"12 monthly follow-ups."},
+  {q:"What score is calculated from the Client Satisfaction Survey data in Trac9 reports?",a:"The Net Promoter Score (NPS)."}
+ ],
+ quiz:[
+  {q:"Trac9 assessments are collected at minimum:",opts:["Daily","Weekly","Monthly","Quarterly"],a:1},
+  {q:"After discharge, Trac9 conducts follow-ups for how many months?",opts:["3 months","6 months","12 months","24 months"],a:2}
+ ]},
+
+{id:"requireddocs",cat:"Resources",title:"Required Documentation Lists (CEO & DQPS)",
+ summary:"CEOs must maintain items including the Corporate Workplan, Succession Plan, Clinical Contract List, Governing Board Minutes, and Culture of Safety/Staff Satisfaction Survey results. Directors of Quality/Risk Management must maintain the Survey Welcome Binder, previous onsite reports with CAPs, Evidence Binders, Risk Assessments (annual, proactive, reactive), the QAPI Plan, incident/complaint logs, and FMEA/Proactive Risk Assessment documentation (within 18 months).",
+ flash:[
+  {q:"Name three items CEOs must have on file per Summit BHC protocol.",a:"Corporate Workplan, Succession Plan, and Clinical Contract List (also: Governing Board Minutes, Culture of Safety Survey results, Medical Staff Bylaws)."},
+  {q:"Name three items Directors of Quality/Risk Management must have on file.",a:"Survey Welcome Binder with Org Chart, Evidence Binders for State/Accreditation, and the QAPI Plan (also: Incident logs, Complaint/Grievance logs, Recent RCA)."}
+ ],
+ quiz:[
+  {q:"FMEA/Proactive Risk Assessment documentation must be current within:",opts:["6 months","12 months","18 months","36 months"],a:2}
+ ]},
+
+{id:"resources",cat:"Resources",title:"Professional Resource Guide",
+ summary:"Key organizations include NAHQ (CPHQ certification), IHI (Open School), AHRQ (PSNet), and NPSF. Recognized certifications include CPHQ, CPPS, CHC, and CPHRM. Free surveyor training is available through the CMS QSEP Portal. Risk/legal resources include ASHRM and SAMHSA's 42 CFR Part 2 guidance. Accrediting bodies referenced throughout include CARF, TJC, ASAM, and CMS.",
+ flash:[
+  {q:"What certification does NAHQ offer?",a:"CPHQ — Certified Professional in Healthcare Quality."},
+  {q:"What free training portal does CMS provide for surveyor training?",a:"The CMS QSEP Portal (Quality, Safety & Education Portal)."}
+ ],
+ quiz:[
+  {q:"CPHQ stands for:",opts:["Certified Provider of Health Quality","Certified Professional in Healthcare Quality","Center for Patient Health Quality","Clinical Practice for Healthcare Quality"],a:1}
+ ]}
+];
+
+/* ===================== STATE ===================== */
+let currentModule = null;
+let currentSub = "summary";
+let quizState = {};
+
+function loadLS(key, def){ try{ return JSON.parse(localStorage.getItem(key)) || def; }catch(e){ return def; } }
+function saveLS(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+let viewed = loadLS("viewedModules", []);
+let quizScores = loadLS("quizScores", {});
+let flashMastery = loadLS("flashMastery", {});
+
+/* ===================== SIDEBAR ===================== */
+function renderSidebar(){
+  const cats = [...new Set(courseData.map(m=>m.cat))];
+  let html = "";
+  cats.forEach(cat=>{
+    html += `<h3>${cat}</h3>`;
+    courseData.filter(m=>m.cat===cat).forEach(m=>{
+      const active = currentModule===m.id ? "active" : "";
+      html += `<button class="mod-btn ${active}" onclick="openModule('${m.id}')">${viewed.includes(m.id)?'✅ ':''}${m.title}</button>`;
+    });
+  });
+  document.getElementById("sidebar").innerHTML = html;
+}
+
+/* ===================== TAB SWITCHING ===================== */
+document.getElementById("mainNav").addEventListener("click", e=>{
+  if(e.target.tagName!=="BUTTON") return;
+  document.querySelectorAll("#mainNav button").forEach(b=>b.classList.remove("active"));
+  e.target.classList.add("active");
+  const tab = e.target.dataset.tab;
+  ["dashboard","course","infographics","chatbot"].forEach(t=>{
+    document.getElementById("view-"+t).classList.toggle("hidden", t!==tab);
+  });
+  document.getElementById("sidebar").style.display = (tab==="course") ? "block" : "none";
+  if(tab==="dashboard") renderDashboard();
+  if(tab==="infographics") renderInfographics();
+  if(tab==="chatbot") renderChatChips();
+});
+document.getElementById("sidebar").style.display="none";
+
+/* ===================== MODULE VIEW ===================== */
+function openModule(id){
+  currentModule = id;
+  currentSub = "summary";
+  if(!viewed.includes(id)){ viewed.push(id); saveLS("viewedModules", viewed); }
+  document.querySelector('[data-tab="course"]').click();
+  renderSidebar();
+  renderModuleContent();
+}
+function switchSub(sub){ currentSub = sub; renderModuleContent(); }
+
+function renderModuleContent(){
+  const m = courseData.find(x=>x.id===currentModule);
+  const wrap = document.getElementById("moduleContent");
+  if(!m){ wrap.innerHTML = "<div class='card'><p>Select a module from the sidebar to begin.</p></div>"; return; }
+  let subtabs = `<div class="subtabs">
+    <button class="${currentSub==='summary'?'active':''}" onclick="switchSub('summary')">Summary</button>
+    <button class="${currentSub==='flash'?'active':''}" onclick="switchSub('flash')">Flashcards</button>
+    <button class="${currentSub==='quiz'?'active':''}" onclick="switchSub('quiz')">Quiz</button>
+  </div>`;
+  let body = "";
+  if(currentSub==="summary"){
+    body = `<div class="card">
+      <h2 class="mod-title">${m.title} <button class="listen-btn" onclick="speak('${m.id}')">🔊 Listen</button></h2>
+      <p>${m.summary}</p>
+    </div>`;
+  } else if(currentSub==="flash"){
+    body = `<div class="card"><h2 class="mod-title">${m.title} — Flashcards</h2>
+      <p style="color:var(--muted);font-size:13px;">Click a card to flip it. Mark whether you knew it to track mastery.</p>
+      <div class="flash-wrap">`;
+    m.flash.forEach((f,i)=>{
+      body += `<div>
+        <div class="flashcard" id="fc-${m.id}-${i}" onclick="flipCard('${m.id}',${i})">
+          <div class="flashcard-inner">
+            <div class="face front">${f.q}</div>
+            <div class="face back">${f.a}</div>
+          </div>
+        </div>
+        <div class="flash-actions">
+          <button class="know-btn" onclick="markFlash('${m.id}',${i},true)">I knew it</button>
+          <button class="dontknow-btn" onclick="markFlash('${m.id}',${i},false)">Review again</button>
+        </div>
+      </div>`;
+    });
+    body += `</div></div>`;
+  } else if(currentSub==="quiz"){
+    body = renderQuizHTML(m);
+  }
+  wrap.innerHTML = subtabs + body;
+}
+
+function flipCard(mid,i){ document.getElementById(`fc-${mid}-${i}`).classList.toggle("flipped"); }
+function markFlash(mid,i,known){
+  flashMastery[mid] = flashMastery[mid]||{};
+  flashMastery[mid][i] = known;
+  saveLS("flashMastery", flashMastery);
+}
+
+/* ===================== QUIZ ===================== */
+function renderQuizHTML(m){
+  let html = `<div class="card"><h2 class="mod-title">${m.title} — Quiz</h2>`;
+  m.quiz.forEach((q,qi)=>{
+    html += `<div class="quiz-q"><p><strong>${qi+1}. ${q.q}</strong></p><div id="qopts-${m.id}-${qi}">`;
+    q.opts.forEach((opt,oi)=>{
+      html += `<button class="opt" onclick="answerQuiz('${m.id}',${qi},${oi})">${opt}</button>`;
+    });
+    html += `</div></div>`;
+  });
+  html += `<div class="quiz-result" id="quizResult-${m.id}"></div></div>`;
+  return html;
+}
+function answerQuiz(mid,qi,oi){
+  const m = courseData.find(x=>x.id===mid);
+  const correct = m.quiz[qi].a;
+  const container = document.getElementById(`qopts-${mid}-${qi}`);
+  [...container.children].forEach((btn,idx)=>{
+    btn.disabled = true;
+    if(idx===correct) btn.classList.add("correct");
+    else if(idx===oi) btn.classList.add("incorrect");
+  });
+  quizState[mid] = quizState[mid]||{};
+  quizState[mid][qi] = (oi===correct);
+  const answered = Object.keys(quizState[mid]).length;
+  if(answered === m.quiz.length){
+    const score = Object.values(quizState[mid]).filter(Boolean).length;
+    const pct = Math.round((score/m.quiz.length)*100);
+    quizScores[mid] = Math.max(quizScores[mid]||0, pct);
+    saveLS("quizScores", quizScores);
+    document.getElementById(`quizResult-${mid}`).innerText = `Score: ${score}/${m.quiz.length} (${pct}%)`;
+  }
+}
+
+/* ===================== TEXT TO SPEECH ===================== */
+function speak(mid){
+  const m = courseData.find(x=>x.id===mid) || {summary: mid};
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(m.summary || mid);
+    u.rate = 0.98;
+    window.speechSynthesis.speak(u);
+  } else { alert("Text-to-speech isn't supported in this browser."); }
+}
+
+/* ===================== DASHBOARD ===================== */
+function renderDashboard(){
+  const total = courseData.length;
+  const done = viewed.length;
+  const pct = Math.round((done/total)*100);
+  document.getElementById("progBar").style.width = pct+"%";
+  document.getElementById("progText").innerText = `${done} of ${total} modules opened (${pct}%)`;
+  const scoreVals = Object.values(quizScores);
+  const avgScore = scoreVals.length ? Math.round(scoreVals.reduce((a,b)=>a+b,0)/scoreVals.length) : 0;
+  let mastered=0, total_cards=0;
+  courseData.forEach(m=>{
+    total_cards += m.flash.length;
+    const fm = flashMastery[m.id]||{};
+    mastered += Object.values(fm).filter(Boolean).length;
+  });
+  document.getElementById("statGrid").innerHTML = `
+    <div class="stat-box"><div class="num">${done}/${total}</div><div class="lbl">Modules Opened</div></div>
+    <div class="stat-box"><div class="num">${avgScore}%</div><div class="lbl">Avg. Quiz Score</div></div>
+    <div class="stat-box"><div class="num">${mastered}/${total_cards}</div><div class="lbl">Flashcards Mastered</div></div>
+    <div class="stat-box"><div class="num">${Object.keys(quizScores).length}</div><div class="lbl">Quizzes Attempted</div></div>
+  `;
+}
+
+/* ===================== INFOGRAPHICS EXTRAS ===================== */
+function renderInfographics(){
+  const strengths = [
+    {t:"Forcing Functions & Constraints",v:7},
+    {t:"Automation & Computerization",v:6},
+    {t:"Standardization & Protocols",v:5},
+    {t:"Checklists & Double Checks",v:4},
+    {t:"Rules & Policies",v:3},
+    {t:"Education / Information",v:2},
+    {t:"'Be More Careful'",v:1},
+  ];
+  document.getElementById("strengthChart").innerHTML = strengths.map(s=>
+    `<div class="strength-row"><div style="width:220px;">${s.t}</div><div class="strength-bar" style="width:${s.v*40}px;"></div><div>${s.v}</div></div>`
+  ).join("");
+
+  const dims = ["Intoxication/Withdrawal","Biomedical Conditions","Psychiatric/Cognitive","Substance Use Risks","Recovery Environment","Person-Centered"];
+  document.getElementById("asamWheel").innerHTML = dims.map(d=>`<div class="diagram-box">${d}</div>`).join("");
+}
+
+/* ===================== GLOBAL SEARCH ===================== */
+function buildIndex(){
+  let idx = [];
+  courseData.forEach(m=>{
+    idx.push({mod:m.id, title:m.title, type:"Summary", text:m.summary});
+    m.flash.forEach(f=> idx.push({mod:m.id, title:m.title, type:"Flashcard", text:f.q+" — "+f.a}));
+  });
+  return idx;
+}
+const searchIndex = buildIndex();
+
+function runGlobalSearch(){
+  const term = document.getElementById("globalSearch").value.trim().toLowerCase();
+  document.querySelector('[data-tab="dashboard"]').click();
+  const resultsBox = document.getElementById("searchResults");
+  if(!term){ resultsBox.innerHTML = "<p style='color:var(--muted);'>Type a term above and search.</p>"; document.getElementById("srCount").innerText=""; return; }
+  const matches = searchIndex.filter(i => i.text.toLowerCase().includes(term) || i.title.toLowerCase().includes(term));
+  document.getElementById("srCount").innerText = `(${matches.length} found)`;
+  if(!matches.length){ resultsBox.innerHTML = "<p>No matches found. Try a different term.</p>"; return; }
+  resultsBox.innerHTML = matches.slice(0,25).map(m=>{
+    const highlighted = m.text.replace(new RegExp(term,"ig"), s=>"<mark>"+s+"</mark>");
+    return `<div class="result-item" onclick="openModule('${m.mod}')"><strong>${m.title}</strong> <span style="color:var(--muted);font-size:11px;">(${m.type})</span><p style="margin:4px 0 0;font-size:13px;">${highlighted}</p></div>`;
+  }).join("");
+}
+
+/* ===================== OFFLINE CHATBOT (fully independent) ===================== */
+function renderChatChips(){
+  const chips = document.getElementById("chatChips");
+  if(chips.innerHTML) return;
+  const sample = ["RCA timeline","ASAM levels of care","Grievance timeframe","ObservSMART compliance","Level III IV notification","QIP submission deadline","42 CFR Part 2","Trac9 follow-ups"];
+  chips.innerHTML = sample.map(s=>`<span class="chip" onclick="document.getElementById('chatInput').value='${s}';sendChat();">${s}</span>`).join("");
+}
+function stopwords(){ return new Set(["the","a","an","is","are","of","to","in","for","and","or","what","how","does","do","on","what's","whats","must","be","when","who","which"]); }
+function tokenize(s){ return s.toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(w=>w && !stopwords().has(w)); }
+
+function chatAnswer(query){
+  const qTokens = tokenize(query);
+  if(!qTokens.length) return {text:"Try asking a more specific question — for example, 'What is the RCA completion timeline?'", mod:null};
+  let scored = searchIndex.map(item=>{
+    const itemTokens = tokenize(item.text+" "+item.title);
+    let score = 0;
+    qTokens.forEach(qt=>{ itemTokens.forEach(it=>{ if(it===qt) score+=2; else if(it.includes(qt)||qt.includes(it)) score+=1; }); });
+    return {...item, score};
+  }).filter(i=>i.score>0).sort((a,b)=>b.score-a.score);
+  if(!scored.length){
+    return {text:"I couldn't find anything specific to that in the manual's content. Try rephrasing, or use the Search bar at the top for a broader look.", mod:null};
+  }
+  const top = scored.slice(0,2);
+  const text = top.map(t=>`<strong>${t.title}</strong> (${t.type}): ${t.text}`).join("<br><br>");
+  return {text, mod:top[0].mod};
+}
+
+function sendChat(){
+  const input = document.getElementById("chatInput");
+  const val = input.value.trim();
+  if(!val) return;
+  const win = document.getElementById("chatWindow");
+  win.innerHTML += `<div class="msg user">${val}</div>`;
+  const res = chatAnswer(val);
+  win.innerHTML += `<div class="msg bot">${res.text} ${res.mod? `<br><br><button class="chip" onclick="openModule('${res.mod}')">Open full module →</button>`:""}</div>`;
+  win.scrollTop = win.scrollHeight;
+  input.value = "";
+}
+
+/* ===================== INIT ===================== */
+renderSidebar();
+renderDashboard();
+document.getElementById("chatWindow").innerHTML = `<div class="msg bot">Hi! I'm built from the SUD Director of Quality and Patient Safety Manual content embedded in this page. Ask me anything — for example, "What triggers an RCA?" or "How often are CARF mock surveys done?"</div>`;
+</script>
+</body>
+</html>
